@@ -68,7 +68,7 @@ class SupportTicket {
   }
 }
 
-/// A note someone sent about Yuki itself, as the admin inbox sees it.
+/// A note someone sent about JobsNow itself, as the admin inbox sees it.
 class FeedbackItem {
   final String id;
   final String category;

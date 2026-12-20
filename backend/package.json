@@ -1,7 +1,7 @@
 {
   "name": "yuki-backend",
   "version": "1.0.0",
-  "description": "Yuki services marketplace backend API",
+  "description": "JobsNow services marketplace backend API",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

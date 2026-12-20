@@ -45,7 +45,7 @@ class _OpenJobsScreenState extends State<OpenJobsScreen> {
       final position = await _currentPosition();
       if (position == null) {
         if (mounted) {
-          setState(() => _error = 'Yuki needs your location to show jobs near you.');
+          setState(() => _error = 'JobsNow needs your location to show jobs near you.');
         }
         return;
       }
@@ -411,7 +411,7 @@ class _OfferDialogState extends State<_OfferDialog> {
             ],
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Yuki doesn\'t handle payment: you and the customer settle directly.',
+              'JobsNow doesn\'t handle payment: you and the customer settle directly.',
               style: AppTypography.bodySmall,
             ),
           ],

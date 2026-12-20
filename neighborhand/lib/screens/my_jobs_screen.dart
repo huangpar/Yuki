@@ -5,6 +5,7 @@ import '../models/job_post.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/photo_strip.dart';
+import '../widgets/report_problem_dialog.dart';
 import '../utils/formatters.dart';
 import 'post_job_screen.dart';
 
@@ -61,7 +62,7 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
         title: Text('Accept this offer?', style: AppTypography.h3),
         content: Text(
           '${offer.providerName} for \$${offer.totalPrice.toStringAsFixed(2)}. '
-          'This books them and closes the job. Yuki doesn\'t handle payment, so you\'ll '
+          'This books them and closes the job. JobsNow doesn\'t handle payment, so you\'ll '
           'settle the amount directly.',
           style: AppTypography.bodyMedium,
         ),
@@ -112,6 +113,17 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
     if (confirmed != true) return;
 
     await _run(job.id, () => SupabaseService.instance.cancelJob(job.id));
+  }
+
+  /// A customer reporting a problem with a job they posted.
+  Future<void> _report(JobPost job) async {
+    final sent = await reportProblem(
+      context,
+      subjectType: 'job',
+      jobId: job.id,
+      about: 'your ${categoryLabel(job.serviceCategory)} job',
+    );
+    if (sent) _showMessage('Report sent. You can follow it under My reports.');
   }
 
   Future<void> _run(String id, Future<void> Function() action) async {
@@ -197,6 +209,7 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
           onAccept: (offer) => _acceptOffer(jobs[i], offer),
           onDecline: _declineOffer,
           onCancel: () => _cancelJob(jobs[i]),
+          onReport: () => _report(jobs[i]),
         ),
       ),
     );
@@ -209,6 +222,7 @@ class _JobCard extends StatelessWidget {
   final void Function(JobOffer) onAccept;
   final void Function(JobOffer) onDecline;
   final VoidCallback onCancel;
+  final VoidCallback onReport;
 
   const _JobCard({
     required this.job,
@@ -216,6 +230,7 @@ class _JobCard extends StatelessWidget {
     required this.onAccept,
     required this.onDecline,
     required this.onCancel,
+    required this.onReport,
   });
 
   @override
@@ -303,16 +318,21 @@ class _JobCard extends StatelessWidget {
               ),
           ],
 
-          if (job.isOpen) ...[
-            const SizedBox(height: AppSpacing.md),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: busy.contains(job.id) ? null : onCancel,
-                child: const Text('Cancel job'),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              if (job.isOpen)
+                TextButton(
+                  onPressed: busy.contains(job.id) ? null : onCancel,
+                  child: const Text('Cancel job'),
+                ),
+              TextButton(
+                onPressed: onReport,
+                child: const Text('Report a problem'),
               ),
-            ),
-          ],
+            ],
+          ),
         ],
       ),
     );

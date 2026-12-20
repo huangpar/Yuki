@@ -8,6 +8,7 @@ import '../constants/service_categories.dart';
 import '../models/provider_account.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/notification_bell.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/report_problem_dialog.dart';
 import '../widgets/review_dialog.dart';
@@ -49,6 +50,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
   bool _isAdmin = false;
   final Set<String> _responding = {};
   final Set<String> _completing = {};
+  final Set<String> _updatingArrival = {};
 
   Timer? _clock;
   Timer? _bookingsTimer;
@@ -113,7 +115,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _loadError = 'Could not reach Yuki. Check your connection and try again.');
+        setState(() => _loadError = 'Could not reach JobsNow. Check your connection and try again.');
       }
     }
   }
@@ -268,7 +270,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
         final position = await _currentPosition();
         if (position == null) {
           _showMessage(
-            'Yuki needs your location to show you on the map. Allow location access and try again.',
+            'JobsNow needs your location to show you on the map. Allow location access and try again.',
           );
           return;
         }
@@ -291,10 +293,11 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
   }
 
   /// When the jobs already accepted should be wrapped up, or null if nothing is ahead.
-  DateTime? _busyUntil() {
+  DateTime? _busyUntil({String? except}) {
     final now = DateTime.now();
     DateTime? latest;
     for (final job in _upcoming) {
+      if (job.id == except) continue;
       final end = job.endsAt();
       if (end.isAfter(now) && (latest == null || end.isAfter(latest))) latest = end;
     }
@@ -339,6 +342,39 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
       _showMessage('Something went wrong. Try again.');
     } finally {
       if (mounted) setState(() => _responding.remove(request.id));
+    }
+  }
+
+  /// Changing the arrival time promised on a job that's already accepted.
+  Future<void> _updateArrival(ProviderBooking booking) async {
+    final arrivingAt = await showDialog<DateTime>(
+      context: context,
+      builder: (_) => _ArrivalTimeDialog(
+        request: booking,
+        // The job being changed doesn't hold up its own start.
+        busyUntil: _busyUntil(except: booking.id),
+        updating: true,
+      ),
+    );
+    if (arrivingAt == null || !mounted) return;
+
+    setState(() => _updatingArrival.add(booking.id));
+    try {
+      await _api.updateArrivalTime(booking.id, arrivingAt: arrivingAt);
+      if (!mounted) return;
+      _showMessage(
+        'Updated. ${booking.customerName} will see you\'re arriving around '
+        '${formatArrival(context, arrivingAt)}.',
+      );
+      await _loadBookings();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      _showMessage(e.statusCode == 409 ? 'That job is no longer accepted.' : e.message);
+      if (e.statusCode == 409) await _loadBookings();
+    } catch (_) {
+      _showMessage('Something went wrong. Try again.');
+    } finally {
+      if (mounted) setState(() => _updatingArrival.remove(booking.id));
     }
   }
 
@@ -436,8 +472,9 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('YUKI', style: AppTypography.h3),
+        title: Text('JobsNow', style: AppTypography.h3),
         actions: [
+          const NotificationBell(),
           TextButton.icon(
             onPressed: _switchToCustomerView,
             icon: const Icon(Icons.map_outlined),
@@ -538,9 +575,11 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                             padding: const EdgeInsets.only(bottom: AppSpacing.md),
                             child: _BookingCard(
                               booking: booking,
-                              footer: Row(
+                              footer: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
+                                  SizedBox(
+                                    width: double.infinity,
                                     child: ElevatedButton.icon(
                                       onPressed: _completing.contains(booking.id)
                                           ? null
@@ -553,10 +592,22 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                                           : const Text('Mark complete'),
                                     ),
                                   ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  TextButton(
-                                    onPressed: () => _reportProblem(booking),
-                                    child: const Text('Report a problem'),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Wrap(
+                                    spacing: AppSpacing.sm,
+                                    children: [
+                                      TextButton.icon(
+                                        onPressed: _updatingArrival.contains(booking.id)
+                                            ? null
+                                            : () => _updateArrival(booking),
+                                        icon: const Icon(Icons.schedule, size: 18),
+                                        label: const Text('Update arrival time'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () => _reportProblem(booking),
+                                        child: const Text('Report a problem'),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -586,7 +637,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
               const Icon(Icons.work_outline, size: 56, color: AppColors.primary),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Offer your services on Yuki',
+                'Offer your services on JobsNow',
                 style: AppTypography.h2,
                 textAlign: TextAlign.center,
               ),
@@ -997,7 +1048,14 @@ class _ArrivalTimeDialog extends StatefulWidget {
   /// When the provider's already-accepted jobs should be done, if any are ahead.
   final DateTime? busyUntil;
 
-  const _ArrivalTimeDialog({required this.request, required this.busyUntil});
+  /// True when changing the time on an accepted job rather than accepting a request.
+  final bool updating;
+
+  const _ArrivalTimeDialog({
+    required this.request,
+    required this.busyUntil,
+    this.updating = false,
+  });
 
   @override
   State<_ArrivalTimeDialog> createState() => _ArrivalTimeDialogState();
@@ -1063,7 +1121,7 @@ class _ArrivalTimeDialogState extends State<_ArrivalTimeDialog> {
     final runsLate = requested != null && _selected.isAfter(requested);
 
     return AlertDialog(
-      title: const Text('When will you be there?'),
+      title: Text(widget.updating ? 'New arrival time' : 'When will you be there?'),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -1116,7 +1174,7 @@ class _ArrivalTimeDialogState extends State<_ArrivalTimeDialog> {
         ),
         ElevatedButton(
           onPressed: () => Navigator.of(context).pop(_selected),
-          child: const Text('Accept'),
+          child: Text(widget.updating ? 'Update' : 'Accept'),
         ),
       ],
     );

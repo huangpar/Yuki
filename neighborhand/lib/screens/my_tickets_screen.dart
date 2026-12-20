@@ -140,7 +140,7 @@ class TicketCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'From Yuki',
+                    'From JobsNow',
                     style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 2),

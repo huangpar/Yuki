@@ -17,6 +17,7 @@ import uploadsRouter from './routes/uploads.js';
 import feedbackRouter from './routes/feedback.js';
 import supportRouter from './routes/support.js';
 import adminRouter from './routes/admin.js';
+import notificationsRouter from './routes/notifications.js';
 
 const app = express();
 
@@ -104,6 +105,7 @@ app.use('/api/uploads', uploadsRouter);
 app.use('/api/feedback', feedbackRouter);
 app.use('/api/support', supportRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/notifications', notificationsRouter);
 
 // 404 handler
 app.use((req, res) => {
@@ -122,7 +124,7 @@ app.use(errorHandler);
 const PORT = config.server.port;
 
 const server = app.listen(PORT, () => {
-  logger.info(`Yuki backend server started`, {
+  logger.info(`JobsNow backend server started`, {
     port: PORT,
     environment: config.server.nodeEnv,
   });

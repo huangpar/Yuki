@@ -42,16 +42,16 @@ void main() async {
     // Slow network: start with the default font; Museo Sans swaps in once it arrives.
   }
 
-  runApp(const YukiApp());
+  runApp(const JobsNowApp());
 }
 
-class YukiApp extends StatelessWidget {
-  const YukiApp({super.key});
+class JobsNowApp extends StatelessWidget {
+  const JobsNowApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Yuki',
+      title: 'JobsNow',
       theme: appTheme,
       home: const SplashScreen(),
       routes: {
@@ -100,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Yuki',
+              'JobsNow',
               style: Theme.of(context).textTheme.displayLarge?.copyWith(
                 color: Theme.of(context).primaryColor,
                 fontWeight: FontWeight.bold,

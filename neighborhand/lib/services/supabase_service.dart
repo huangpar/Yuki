@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/address_suggestion.dart';
 import '../models/admin_overview.dart';
+import '../models/app_notification.dart';
 import '../models/support_ticket.dart';
 import '../models/customer_booking.dart';
 import '../models/review.dart';
@@ -372,6 +373,24 @@ class SupabaseService {
     });
   }
 
+  /// Moves the arrival time a provider gave when accepting; the customer sees the new one.
+  Future<void> updateArrivalTime(String bookingId, {required DateTime arrivingAt}) async {
+    await _request('POST', '/bookings/$bookingId/arrival', {
+      'estimated_arrival_at': _isoSeconds(arrivingAt),
+    });
+  }
+
+  // Notifications API
+  Future<NotificationFeed> getNotifications() async {
+    final data = await _request('GET', '/notifications') as Map<String, dynamic>;
+    return NotificationFeed.fromJson(data);
+  }
+
+  /// Marks the given notifications read, or all of them when [ids] is omitted.
+  Future<void> markNotificationsRead({List<String>? ids}) async {
+    await _request('POST', '/notifications/read', ids == null ? {} : {'ids': ids});
+  }
+
   Future<void> declineBooking(String bookingId) async {
     await _request('POST', '/bookings/$bookingId/decline', {});
   }
@@ -435,7 +454,7 @@ class SupabaseService {
   }
 
   // Feedback and support
-  /// Thoughts about Yuki itself, as opposed to a review of a person.
+  /// Thoughts about JobsNow itself, as opposed to a review of a person.
   Future<void> sendFeedback({
     required String category,
     required String message,
