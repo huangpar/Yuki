@@ -12,7 +12,7 @@ const router = express.Router();
 const DEFAULT_OPEN_HOURS = 24;
 
 // What the customer would pay for an offer: hourly rates are multiplied by the
-// job's length, the others are already a total. Yuki doesn't collect any of it.
+// job's length, the others are already a total. JobsNow doesn't collect any of it.
 function offerTotal(offer, durationMinutes) {
   const amount = Number(offer.amount);
   if (offer.rate_type !== 'hourly') return amount;

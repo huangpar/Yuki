@@ -258,7 +258,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Show providers what the job involves. Only providers signed '
-                    'in to Yuki can see these.',
+                    'in to JobsNow can see these.',
                     style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -320,7 +320,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'It closes as soon as you accept an offer. Yuki doesn\'t handle payment: '
+                    'It closes as soon as you accept an offer. JobsNow doesn\'t handle payment: '
                     'you and the provider settle directly.',
                     style: AppTypography.bodySmall,
                   ),

@@ -9,6 +9,7 @@ import '../models/nearby_provider_model.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/error_banner.dart';
+import '../widgets/notification_bell.dart';
 import 'booking_screen.dart';
 import 'complete_profile_screen.dart';
 import 'admin_screen.dart';
@@ -181,6 +182,7 @@ class _AccountActionsState extends State<AccountActions> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const NotificationBell(),
         IconButton(
           tooltip: 'My bookings',
           onPressed: () => _open(const CustomerBookingsScreen()),

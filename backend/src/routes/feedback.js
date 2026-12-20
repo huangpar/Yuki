@@ -9,7 +9,7 @@ import { logger } from '../middleware/logger.js';
 const router = express.Router();
 
 // POST /api/feedback
-// Someone's thoughts about Yuki itself. Not about another person - that's a
+// Someone's thoughts about JobsNow itself. Not about another person - that's a
 // review - and not about one job going wrong - that's a support ticket.
 router.post(
   '/',

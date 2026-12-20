@@ -12,7 +12,7 @@ const _categories = {
   'other': 'Something else',
 };
 
-/// Tell us about Yuki itself. Problems with a particular job go through
+/// Tell us about JobsNow itself. Problems with a particular job go through
 /// "Report a problem" on that booking instead, which opens a ticket we work.
 class FeedbackScreen extends StatefulWidget {
   /// Where the person was when they opened this, sent along so a short note
@@ -82,7 +82,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('How is Yuki working for you?', style: AppTypography.h2),
+                Text('How is JobsNow working for you?', style: AppTypography.h2),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   'This goes straight to the people building it.',

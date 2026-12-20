@@ -1,4 +1,4 @@
-// Request validation schemas for Yuki API endpoints
+// Request validation schemas for JobsNow API endpoints
 
 // Photos arrive as storage paths from /api/uploads/photo; the routes check that
 // each one belongs to the caller before anything is saved.

@@ -5,6 +5,11 @@ import { validate } from '../middleware/validation.js';
 import { schemas } from '../validators/schemas.js';
 import { asyncHandler, ApiError } from '../middleware/errorHandler.js';
 import { logger } from '../middleware/logger.js';
+import {
+  notifyBookingRequested,
+  notifyBookingAccepted,
+  notifyArrivalUpdated,
+} from '../services/notifications.js';
 
 const router = express.Router();
 
@@ -176,6 +181,13 @@ router.post(
         },
       },
     ]);
+
+    await notifyBookingRequested({
+      bookingId,
+      customerId,
+      providerId: provider_id,
+      serviceCategory: service_category,
+    });
 
     res.status(201).json({
       booking_id: bookingId,
@@ -542,12 +554,94 @@ router.post(
       },
     ]);
 
+    await notifyBookingAccepted({
+      bookingId: booking_id,
+      customerId: booking.customer_id,
+      providerId,
+      estimatedArrivalAt,
+    });
+
     res.json({
       booking_id,
       status: 'accepted',
       accepted_at: acceptedAt,
       estimated_arrival_at: estimatedArrivalAt,
       next_step: 'en_route',
+    });
+  })
+);
+
+// POST /api/bookings/:booking_id/arrival
+// Provider changes the arrival time they gave when they accepted (running late, or early)
+router.post(
+  '/:booking_id/arrival',
+  verifyAuth,
+  requireRole('provider'),
+  validate(schemas.acceptBooking),
+  asyncHandler(async (req, res) => {
+    const providerId = req.user.id;
+    const { booking_id } = req.params;
+    const estimatedArrivalAt = new Date(req.body.estimated_arrival_at).toISOString();
+
+    const { data: booking, error: getError } = await supabase
+      .from('booking_requests')
+      .select('id, provider_id, status, customer_id, estimated_arrival_at')
+      .eq('id', booking_id)
+      .single();
+
+    if (getError || !booking) {
+      throw new ApiError('Booking not found', 404);
+    }
+
+    if (booking.provider_id !== providerId) {
+      throw new ApiError('Unauthorized', 403);
+    }
+
+    // Only a job that's still on the books has an arrival time worth changing
+    if (booking.status !== 'accepted') {
+      throw new ApiError('Only an accepted job can have its arrival time changed', 409, 'invalid_status');
+    }
+
+    const { error: updateError } = await supabase
+      .from('booking_requests')
+      .update({ estimated_arrival_at: estimatedArrivalAt })
+      .eq('id', booking_id)
+      .eq('status', 'accepted');
+
+    if (updateError) {
+      throw new ApiError(`Failed to update arrival time: ${updateError.message}`, 500);
+    }
+
+    logger.info('Booking arrival time updated', {
+      bookingId: booking_id,
+      providerId,
+      estimatedArrivalAt,
+    });
+
+    await supabase.from('audit_logs').insert([
+      {
+        user_id: providerId,
+        event_type: 'booking_arrival_updated',
+        event_details: {
+          booking_id,
+          customer_id: booking.customer_id,
+          previous_estimated_arrival_at: booking.estimated_arrival_at,
+          estimated_arrival_at: estimatedArrivalAt,
+        },
+      },
+    ]);
+
+    await notifyArrivalUpdated({
+      bookingId: booking_id,
+      customerId: booking.customer_id,
+      providerId,
+      estimatedArrivalAt,
+    });
+
+    res.json({
+      booking_id,
+      status: 'accepted',
+      estimated_arrival_at: estimatedArrivalAt,
     });
   })
 );

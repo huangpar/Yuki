@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Yuki Design System - Themeable
+/// JobsNow Design System - Themeable
 /// All colors, spacing, and typography in one place
 /// Easy to rebrand by changing these values
 
 class AppColors {
-  // Primary brand color (Yuki green - trust, growth)
+  // Primary brand color (JobsNow green - trust, growth)
   static const Color primary = Color(0xFF2E7D32);
   static const Color primaryLight = Color(0xFF4CAF50);
   static const Color primaryDark = Color(0xFF1B5E20);

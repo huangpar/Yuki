@@ -9,7 +9,7 @@ import '../utils/formatters.dart';
 import '../widgets/error_banner.dart';
 import 'my_tickets_screen.dart' show TicketCard, StatusPill;
 
-/// Everything only the people running Yuki can see: how it's being used, what
+/// Everything only the people running JobsNow can see: how it's being used, what
 /// people are telling us, problems to work, and who's waiting to be approved.
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});

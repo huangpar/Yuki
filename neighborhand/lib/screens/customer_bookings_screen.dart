@@ -341,6 +341,15 @@ class _BookingTile extends StatelessWidget {
                         ],
                       ),
               ],
+              // Completed bookings carry the button beside their review controls.
+              if (!booking.isComplete)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: onReport,
+                    child: const Text('Report a problem'),
+                  ),
+                ),
             ],
           ),
         ),

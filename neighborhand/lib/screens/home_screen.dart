@@ -155,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Text('YUKI', style: AppTypography.h3),
+            Text('JobsNow', style: AppTypography.h3),
             SizedBox(width: AppSpacing.sm),
             Text('🏠', style: TextStyle(fontSize: 20)),
           ],
@@ -305,7 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 SizedBox(
-                  height: 150,
+                  height: 170,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -406,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
-              'Yuki is coming to your neighborhood soon. Request access to be notified.',
+              'JobsNow is coming to your neighborhood soon. Request access to be notified.',
               style: AppTypography.bodyMedium,
               textAlign: TextAlign.center,
             ),
