@@ -242,8 +242,11 @@ class _AccountActionsState extends State<AccountActions> {
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(label, style: AppTypography.bodyMedium),
+              // Only a first name goes in the bar; the email stays inside the menu.
+              if (firstName != null && firstName.isNotEmpty) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Text(firstName, style: AppTypography.bodyMedium),
+              ],
               const Icon(Icons.arrow_drop_down, color: AppColors.textSecondary),
             ],
           ),
