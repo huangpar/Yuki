@@ -5,37 +5,45 @@ import 'package:flutter/material.dart';
 /// Easy to rebrand by changing these values
 
 class AppColors {
-  // Primary brand color (JobsNow green - trust, growth)
-  static const Color primary = Color(0xFF2E7D32);
-  static const Color primaryLight = Color(0xFF4CAF50);
-  static const Color primaryDark = Color(0xFF1B5E20);
+  // The brand palette: forest, sage, pale sage, cream, charcoal
+  static const Color forest = Color(0xFF244B3A);
+  static const Color sage = Color(0xFF6F9275);
+  static const Color paleSage = Color(0xFFE8EDE5);
+  static const Color cream = Color(0xFFF8F6EF);
+  static const Color charcoal = Color(0xFF303B35);
 
-  // Secondary color (professional blue)
-  static const Color secondary = Color(0xFF1976D2);
-  static const Color secondaryLight = Color(0xFF42A5F5);
-  static const Color secondaryDark = Color(0xFF1565C0);
+  // Primary brand color
+  static const Color primary = forest;
+  static const Color primaryLight = sage;
+  static const Color primaryDark = charcoal;
 
-  // Accent color (action orange)
-  static const Color accent = Color(0xFFF57C00);
-  static const Color accentLight = Color(0xFFFFB74D);
-  static const Color accentDark = Color(0xFFE65100);
+  // Secondary color (avatars, map pins)
+  static const Color secondary = sage;
+  static const Color secondaryLight = sage;
+  static const Color secondaryDark = forest;
+
+  // Accent color (waiting/new states and rating stars). Deliberately outside the
+  // palette: a muted terracotta, so "waiting" doesn't look like "accepted".
+  static const Color accent = Color(0xFFA4582B);
+  static const Color accentLight = Color(0xFFD29A74);
+  static const Color accentDark = Color(0xFF8F4A22);
 
   // Neutral colors
-  static const Color background = Color(0xFFFAFAFA);
-  static const Color surface = Color(0xFFFFFFFF);
+  static const Color background = paleSage;
+  static const Color surface = cream;
   static const Color error = Color(0xFFD32F2F);
   static const Color warning = Color(0xFFFBC02D);
-  static const Color success = Color(0xFF388E3C);
+  static const Color success = forest;
 
-  // Text colors
-  static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFF757575);
-  static const Color textHint = Color(0xFFBDBDBD);
-  static const Color textInverse = Color(0xFFFFFFFF);
+  // Text colors (the greys are tints of charcoal)
+  static const Color textPrimary = charcoal;
+  static const Color textSecondary = Color(0xFF5C665F);
+  static const Color textHint = Color(0xFFA3ABA4);
+  static const Color textInverse = cream;
 
   // Borders and dividers
-  static const Color border = Color(0xFFE0E0E0);
-  static const Color divider = Color(0xFFEEEEEE);
+  static const Color border = Color(0xFFCFD8CC);
+  static const Color divider = Color(0xFFDCE3D9);
 
   // Shadows
   static const Color shadowLight = Color(0x0D000000);
@@ -157,16 +165,22 @@ ThemeData get appTheme {
     ),
     colorScheme: ColorScheme.light(
       primary: AppColors.primary,
+      onPrimary: AppColors.textInverse,
       secondary: AppColors.secondary,
       error: AppColors.error,
       surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
       background: AppColors.background,
     ),
     scaffoldBackgroundColor: AppColors.background,
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.surface,
+      // Same color as the page, including once content scrolls under it
+      // (Material 3 would otherwise tint it).
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
     ),
     buttonTheme: ButtonThemeData(
