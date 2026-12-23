@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" width="880" height="240" role="img" aria-label="JobsNow">
+  <title>JobsNow</title>
+  <g transform="translate(0 0)">
+    <path d="M60 8C38 8 22 25 22 46c0 28 38 66 38 66s38-38 38-66C98 25 82 8 60 8z" fill="#2E7D32"/>
+    <path d="M53 30H73M63 30V50Q63 64 49 64" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="112" y="78" font-family="'Museo Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1"><tspan fill="#1B5E20">Jobs</tspan><tspan fill="#F57C00">Now</tspan></text>
+</svg>
